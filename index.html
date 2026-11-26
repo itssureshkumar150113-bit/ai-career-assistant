@@ -119,10 +119,19 @@
             </button>
 
             <p id="resumeMessage" role="status" aria-live="polite"></p>
-            <div id ="resumeTextPreview" hidden>
-                <h3>Extracted Resume Text</h3>
-                <pre id="extractedResumeText"></pre>
-            </div>
+
+<!-- Extracted Resume Text -->
+<div id="resumeTextPreview" hidden>
+    <h3>Extracted Resume Text</h3>
+    <pre id="extractedResumeText"></pre>
+</div>
+
+<!-- AI Resume Analysis Results -->
+<div id="aiAnalysisResults" hidden>
+    <h3>AI Resume Analysis</h3>
+    <div id="aiAnalysisContent"></div>
+</div>
+
 
         </div>
 
@@ -271,6 +280,10 @@
     
      <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
      <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js"></script>
+     
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
      <script src="script.js"></script>
  
 

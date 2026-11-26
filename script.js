@@ -568,6 +568,10 @@ resumeFileInput.addEventListener("change", function () {
 const resumeTextPreview = document.getElementById("resumeTextPreview");
 const extractedResumeText = document.getElementById("extractedResumeText");
 
+const aiAnalysisResults = document.getElementById("aiAnalysisResults");
+const aiAnalysisContent = document.getElementById("aiAnalysisContent");
+
+
 // Tell PDF.js where its worker file is located
 pdfjsLib.GlobalWorkerOptions.workerSrc =
     "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -582,6 +586,11 @@ analyzeResumeBtn.addEventListener("click", async function () {
     resumeMessage.textContent = "Reading your resume...";
     resumeTextPreview.hidden = true;
     extractedResumeText.textContent = "";
+
+
+aiAnalysisResults.hidden = true;
+aiAnalysisContent.textContent = "";
+
 
     try {
         const file = selectedResume;
@@ -630,11 +639,48 @@ analyzeResumeBtn.addEventListener("click", async function () {
             );
         }
 
-        extractedResumeText.textContent = resumeText;
-        resumeTextPreview.hidden = false;
+       
+extractedResumeText.textContent = resumeText;
+resumeTextPreview.hidden = false;
 
-        resumeMessage.textContent =
-            "Resume text extracted successfully!";
+resumeMessage.textContent = "Analyzing resume with AI...";
+
+const response = await fetch(
+    
+"https://ai-career-assistant-api.itssureshkumar150113.workers.dev/analyze-resume",
+
+    {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            resumeText: resumeText
+        })
+    }
+);
+
+const data = await response.json();
+
+if (!response.ok || !data.success) {
+    throw new Error(
+        data.message || "AI analysis failed."
+    );
+}
+
+
+resumeMessage.textContent =
+    "AI resume analysis completed successfully!";
+
+
+const formattedAnalysis = marked.parse(data.analysis);
+
+aiAnalysisContent.innerHTML =
+    DOMPurify.sanitize(formattedAnalysis);
+
+aiAnalysisResults.hidden = false;
+
+
 
     } catch (error) {
         console.error("Resume extraction error:", error);

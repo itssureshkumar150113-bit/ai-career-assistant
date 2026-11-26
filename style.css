@@ -1041,3 +1041,83 @@ select:focus-visible {
     max-height: 350px;
     overflow-y: auto;
 }
+
+/* AI Resume Analysis Results */
+
+#aiAnalysisResults {
+    margin-top: 28px;
+    padding: 28px;
+    background: #ffffff;
+    border: 1px solid #dbe4f0;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    text-align: left;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+#aiAnalysisResults[hidden] {
+    display: none;
+}
+
+#aiAnalysisResults > h3 {
+    font-size: 24px;
+    color: #2563eb;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+#aiAnalysisContent h3 {
+    font-size: 20px;
+    color: #1e40af;
+    margin-top: 28px;
+    margin-bottom: 12px;
+}
+
+#aiAnalysisContent h4 {
+    font-size: 17px;
+    color: #1e3a8a;
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+#aiAnalysisContent p {
+    margin-bottom: 14px;
+    color: #374151;
+}
+
+#aiAnalysisContent ul,
+#aiAnalysisContent ol {
+    padding-left: 24px;
+    margin: 12px 0 20px;
+}
+
+#aiAnalysisContent li {
+    margin-bottom: 10px;
+    color: #374151;
+}
+
+#aiAnalysisContent strong {
+    color: #111827;
+}
+
+#aiAnalysisContent hr {
+    border: none;
+    border-top: 1px solid #e5e7eb;
+    margin: 24px 0;
+}
+
+@media (max-width: 600px) {
+    #aiAnalysisResults {
+        padding: 18px;
+    }
+
+    #aiAnalysisResults > h3 {
+        font-size: 21px;
+    }
+
+    #aiAnalysisContent h3 {
+        font-size: 18px;
+    }
+}
