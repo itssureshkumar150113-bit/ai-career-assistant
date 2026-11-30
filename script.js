@@ -576,21 +576,29 @@ const aiAnalysisContent = document.getElementById("aiAnalysisContent");
 pdfjsLib.GlobalWorkerOptions.workerSrc =
     "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
+
 analyzeResumeBtn.addEventListener("click", async function () {
+    if (analyzeResumeBtn.disabled) return;
+
     if (!selectedResume) {
         resumeMessage.textContent = "Please select a resume first.";
         return;
     }
 
+    const originalButtonText = analyzeResumeBtn.textContent;
+
     analyzeResumeBtn.disabled = true;
+    analyzeResumeBtn.textContent = "Reading Resume...";
     resumeMessage.textContent = "Reading your resume...";
+
+    // Clear previous results
     resumeTextPreview.hidden = true;
     extractedResumeText.textContent = "";
 
+    aiAnalysisResults.hidden = true;
+    aiAnalysisContent.textContent = "";
 
-aiAnalysisResults.hidden = true;
-aiAnalysisContent.textContent = "";
-
+    let currentStage = "reading";
 
     try {
         const file = selectedResume;
@@ -598,6 +606,7 @@ aiAnalysisContent.textContent = "";
 
         let resumeText = "";
 
+        // Extract PDF text
         if (extension === "pdf") {
             const arrayBuffer = await file.arrayBuffer();
 
@@ -620,6 +629,7 @@ aiAnalysisContent.textContent = "";
 
             resumeText = pages.join("\n\n");
 
+        // Extract DOCX text
         } else if (extension === "docx") {
             const arrayBuffer = await file.arrayBuffer();
 
@@ -633,63 +643,116 @@ aiAnalysisContent.textContent = "";
             throw new Error("Unsupported file format.");
         }
 
-        if (!resumeText.trim()) {
+        resumeText = resumeText.trim();
+
+        // Validate extracted text
+        if (!resumeText) {
             throw new Error(
                 "No readable text found. Scanned resumes may require OCR."
             );
         }
 
-       
-extractedResumeText.textContent = resumeText;
-resumeTextPreview.hidden = false;
+        if (resumeText.length < 50) {
+            throw new Error(
+                "Your resume contains too little readable text."
+            );
+        }
 
-resumeMessage.textContent = "Analyzing resume with AI...";
+        if (resumeText.length > 15000) {
+            throw new Error(
+                "Your resume is too long. Please upload a shorter resume."
+            );
+        }
 
-const response = await fetch(
-    
-"https://ai-career-assistant-api.itssureshkumar150113.workers.dev/analyze-resume",
-
-    {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
+        const requestBody = JSON.stringify({
             resumeText: resumeText
-        })
-    }
-);
+        });
 
-const data = await response.json();
+        if (new TextEncoder().encode(requestBody).length > 20000) {
+            throw new Error(
+                "Resume text exceeds the allowed request size."
+            );
+        }
 
-if (!response.ok || !data.success) {
-    throw new Error(
-        data.message || "AI analysis failed."
-    );
-}
+        // Display extracted text
+        extractedResumeText.textContent = resumeText;
+        resumeTextPreview.hidden = false;
 
+        // Update loading state
+        currentStage = "analysis";
+        analyzeResumeBtn.textContent = "Analyzing...";
+        resumeMessage.textContent =
+            "Analyzing your resume with AI. Please wait...";
 
-resumeMessage.textContent =
-    "AI resume analysis completed successfully!";
+        // Call Cloudflare backend
+        const response = await fetch(
+            "https://ai-career-assistant-api.itssureshkumar150113.workers.dev/analyze-resume",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: requestBody,
+                signal: AbortSignal.timeout(60000)
+            }
+        );
 
+        // Handle rate limiting
+        if (response.status === 429) {
+            throw new Error(
+                "Too many requests. Please wait a minute and try again."
+            );
+        }
 
-const formattedAnalysis = marked.parse(data.analysis);
+        // Handle server errors
+        if (response.status >= 500) {
+            throw new Error(
+                "AI service is temporarily unavailable. Please try again later."
+            );
+        }
 
-aiAnalysisContent.innerHTML =
-    DOMPurify.sanitize(formattedAnalysis);
+        const data = await response.json();
 
-aiAnalysisResults.hidden = false;
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "AI analysis failed."
+            );
+        }
 
+        if (typeof data.analysis !== "string" || !data.analysis.trim()) {
+            throw new Error("AI returned an empty or invalid response.");
+        }
 
+        // Format and sanitize AI response
+        const formattedAnalysis = marked.parse(data.analysis);
 
-    } catch (error) {
-        console.error("Resume extraction error:", error);
+        aiAnalysisContent.innerHTML =
+            DOMPurify.sanitize(formattedAnalysis);
+
+        aiAnalysisResults.hidden = false;
 
         resumeMessage.textContent =
-            "Could not read resume: " + error.message;
+            "AI resume analysis completed successfully!";
+
+    } catch (error) {
+        console.error("Resume processing error:", error);
+
+        if (error.name === "TimeoutError") {
+            resumeMessage.textContent =
+                "The request timed out. Please try again.";
+
+        } else if (currentStage === "analysis") {
+            resumeMessage.textContent =
+                "AI analysis failed: " + error.message;
+
+        } else {
+            resumeMessage.textContent =
+                "Could not read resume: " + error.message;
+        }
 
     } finally {
         analyzeResumeBtn.disabled = false;
+        analyzeResumeBtn.textContent = originalButtonText;
     }
 });
 

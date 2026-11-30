@@ -1121,3 +1121,25 @@ select:focus-visible {
         font-size: 18px;
     }
 }
+.resume-privacy-note {
+    font-size: 12px;
+    line-height: 1.6;
+    color: #64748b;
+    background: #f8fafc;
+    border-left: 3px solid #3b82f6;
+    padding: 12px 15px;
+    margin-top: 15px;
+    border-radius: 6px;
+}
+
+
+#analyzeResumeBtn {
+    transition: all 0.2s ease;
+}
+
+#analyzeResumeBtn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
